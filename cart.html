@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Birdview Technologies">
+<title>Your Cart — Aperture & Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<!-- Critical mobile menu styles — guaranteed to load -->
+<style>
+  @media (max-width: 1024px) {
+    .hamburger {
+      display: flex !important;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: 1px solid var(--gold);
+      border-radius: 2px;
+      padding: 10px 12px;
+      z-index: 1002;
+      position: relative;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      justify-content: center;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--gold);
+      transition: transform 0.3s, opacity 0.3s;
+      border-radius: 1px;
+    }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    .header-utils a:not(.cart-btn) { display: none; }
+
+    nav.mega-nav {
+      position: fixed;
+      top: 94px;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(13,13,13,0.98);
+      backdrop-filter: blur(16px);
+      padding: 0;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.35s ease;
+      z-index: 999;
+      border-top: 1px solid rgba(201,169,110,0.2);
+    }
+    nav.mega-nav.open { transform: translateX(0); }
+
+    .nav-items { flex-direction: column; padding: 8px 0; }
+    .nav-link {
+      padding: 16px 24px;
+      font-size: 14px;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(201,169,110,0.08);
+    }
+    .nav-link::after { display: none; }
+
+    .mega-dropdown {
+      position: static;
+      min-width: auto;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 32px;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      box-shadow: none;
+      background: var(--dark);
+      border: none;
+      border-top: 1px solid rgba(201,169,110,0.2);
+      display: none;
+      transition: none;
+    }
+    .nav-item.dropdown-open .mega-dropdown { display: grid; }
+    .mega-featured { display: none; }
+
+    .nav-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .nav-overlay.active { opacity: 1; visibility: visible; }
+  }
+
+  @media (max-width: 480px) {
+    .promo-strip { font-size: 9px; letter-spacing: 0.5px; }
+    header { top: 36px; }
+    nav.mega-nav { top: 92px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PROMO STRIP -->
+<div class="promo-strip">✦ Free shipping on orders over $299 — Use code APERTURE10 for 10% off ✦</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <a href="index.html" class="logo">
+      <div class="logo-icon"></div>
+      Aperture & Co.
+    </a>
+    <div class="header-utils">
+      <a href="#">Find a Store</a>
+      <a href="#">Support</a>
+      <a href="#">Track Order</a>
+      <a href="#" style="font-size:18px;">♡</a>
+      <a href="cart.html" class="cart-btn" id="cartBtn">Cart (<span id="cartCount" class="cart-count-dynamic">0</span>)</a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" type="button">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="mega-nav" id="megaNav">
+    <ul class="nav-items">
+      <li class="nav-item dropdown-parent">
+        <a href="#" class="nav-link dropdown-toggle">Cameras <span class="nav-arrow">▾</span></a>
+        <div class="mega-dropdown">
+          <div class="mega-col">
+            <h4>By Type</h4>
+            <ul>
+              <li><a href="#">Mirrorless Cameras</a></li>
+              <li><a href="#">DSLR Cameras</a></li>
+              <li><a href="#">Film & Analog</a></li>
+              <li><a href="#">Compact Cameras</a></li>
+              <li><a href="#">Medium Format</a></li>
+              <li><a href="#">Cinema Cameras</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>By Brand</h4>
+            <ul>
+              <li><a href="#">Sony Alpha</a></li>
+              <li><a href="#">Canon EOS</a></li>
+              <li><a href="#">Nikon Z Series</a></li>
+              <li><a href="#">Fujifilm X Series</a></li>
+              <li><a href="#">Leica</a></li>
+              <li><a href="#">Hasselblad</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>Editor's Pick</h4>
+            <div class="mega-featured">
+              <img src="https://images.unsplash.com/photo-1552168324-d612d77725e3?w=400&q=80" alt="Featured camera">
+              <div class="mega-featured-info">
+                <span>New Arrival</span>
+                <p>Sony A7R V — Full-Frame Mirrorless</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item dropdown-parent">
+        <a href="#" class="nav-link dropdown-toggle">Lenses <span class="nav-arrow">▾</span></a>
+        <div class="mega-dropdown">
+          <div class="mega-col">
+            <h4>Focal Length</h4>
+            <ul>
+              <li><a href="#">Prime Lenses</a></li>
+              <li><a href="#">Zoom Lenses</a></li>
+              <li><a href="#">Wide Angle</a></li>
+              <li><a href="#">Telephoto</a></li>
+              <li><a href="#">Macro Lenses</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>By Mount</h4>
+            <ul>
+              <li><a href="#">Sony E-Mount</a></li>
+              <li><a href="#">Canon RF Mount</a></li>
+              <li><a href="#">Nikon Z Mount</a></li>
+              <li><a href="#">Fuji X Mount</a></li>
+              <li><a href="#">L-Mount</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>Featured Lens</h4>
+            <div class="mega-featured">
+              <img src="https://images.unsplash.com/photo-1583249956501-fcd5609b89d6?w=400&q=80" alt="Featured lens">
+              <div class="mega-featured-info">
+                <span>Bestseller</span>
+                <p>Sigma 35mm f/1.4 DG DN Art</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item dropdown-parent">
+        <a href="#" class="nav-link dropdown-toggle">Accessories <span class="nav-arrow">▾</span></a>
+        <div class="mega-dropdown">
+          <div class="mega-col">
+            <h4>Stabilization</h4>
+            <ul>
+              <li><a href="#">Tripods & Heads</a></li>
+              <li><a href="#">Gimbals</a></li>
+              <li><a href="#">Monopods</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>Lighting</h4>
+            <ul>
+              <li><a href="#">Studio Strobes</a></li>
+              <li><a href="#">LED Panels</a></li>
+              <li><a href="#">Speedlights</a></li>
+              <li><a href="#">Modifiers</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>Bags & Storage</h4>
+            <ul>
+              <li><a href="#">Camera Bags</a></li>
+              <li><a href="#">Memory Cards</a></li>
+              <li><a href="#">Filters</a></li>
+              <li><a href="#">Batteries & Grips</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item dropdown-parent">
+        <a href="#" class="nav-link dropdown-toggle">Lighting <span class="nav-arrow">▾</span></a>
+        <div class="mega-dropdown" style="grid-template-columns: repeat(2,1fr); min-width: 420px;">
+          <div class="mega-col">
+            <h4>Studio</h4>
+            <ul>
+              <li><a href="#">Monoblock Strobes</a></li>
+              <li><a href="#">Pack & Head Systems</a></li>
+              <li><a href="#">Ring Lights</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>On-Camera</h4>
+            <ul>
+              <li><a href="#">Hot Shoe Flashes</a></li>
+              <li><a href="#">TTL Triggers</a></li>
+              <li><a href="#">Reflectors</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item"><a href="#" class="nav-link">Used Gear</a></li>
+      <li class="nav-item"><a href="#" class="nav-link">Deals</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- CART PAGE -->
+<main class="cart-page">
+  <section>
+    <div style="margin-bottom:40px;">
+      <p class="section-label">Review Your Order</p>
+      <h2 class="section-title">Shopping <em>Cart</em></h2>
+    </div>
+
+    <!-- Empty cart state -->
+    <div class="cart-empty" id="cartEmpty">
+      <span class="cart-empty-icon">🛒</span>
+      <h3>Your cart is empty</h3>
+      <p>Looks like you haven't added anything yet. Explore our collection and find gear you'll love.</p>
+      <a href="index.html" class="btn-primary" style="text-decoration:none;">Continue Shopping</a>
+    </div>
+
+    <div class="cart-layout">
+      <!-- Cart items -->
+      <div class="cart-items" id="cartItemsContainer"></div>
+
+      <!-- Order summary -->
+      <div class="cart-summary" id="cartSummary" style="display:none;">
+        <h3>Order Summary</h3>
+        <div class="cart-summary-row">
+          <span>Subtotal</span>
+          <span class="val" id="cartSubtotal">$0.00</span>
+        </div>
+        <div class="cart-summary-row">
+          <span>Shipping</span>
+          <span class="val" id="cartShipping">$0.00</span>
+        </div>
+        <div class="cart-summary-row discount">
+          <span>Discount (10% over $500)</span>
+          <span class="val" id="cartDiscount">-$0.00</span>
+        </div>
+        <div class="cart-summary-row total">
+          <span>Total</span>
+          <span class="val" id="cartTotal">$0.00</span>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+        <a href="index.html" class="continue-shopping">← Continue Shopping</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"></div>
+        Aperture & Co.
+      </a>
+      <p>Your trusted source for cameras, lenses, and accessories. Serving photographers worldwide since 2004 with expert advice and premium gear.</p>
+      <div class="newsletter-form" id="newsletterForm">
+        <input type="email" id="newsletterInput" placeholder="Enter your email address">
+        <button type="submit" id="newsletterBtn">Subscribe</button>
+      </div>
+      <p class="newsletter-msg" id="newsletterMsg"></p>
+      <div class="social-links">
+        <a href="#" class="social-link" aria-label="Twitter/X">𝕏</a>
+        <a href="#" class="social-link" aria-label="LinkedIn">in</a>
+        <a href="#" class="social-link" aria-label="YouTube">▶</a>
+        <a href="#" class="social-link" aria-label="Instagram">📷</a>
+        <a href="#" class="social-link" aria-label="Facebook">𝔽</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h5>Shop</h5>
+      <ul>
+        <li><a href="#">Cameras</a></li>
+        <li><a href="#">Lenses</a></li>
+        <li><a href="#">Lighting</a></li>
+        <li><a href="#">Accessories</a></li>
+        <li><a href="#">Used Gear</a></li>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Sale</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Support</h5>
+      <ul>
+        <li><a href="#">Help Centre</a></li>
+        <li><a href="#">Track My Order</a></li>
+        <li><a href="#">Returns & Exchanges</a></li>
+        <li><a href="#">Warranty Info</a></li>
+        <li><a href="#">Repair Services</a></li>
+        <li><a href="#">Financing Options</a></li>
+        <li><a href="#">Find a Store</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press & Media</a></li>
+        <li><a href="#">Photography Blog</a></li>
+        <li><a href="#">Affiliate Program</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>&copy; 2026 Aperture & Co. &mdash; Powered by <strong style="color:var(--gold);">Birdview Technologies</strong></span>
+    <div style="display:flex;gap:20px;">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Cookie Settings</a>
+    </div>
+    <span style="color: var(--text-muted); font-size:11px;">Secured by SSL &bull; Authorised Reseller</span>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+<script src="script.js"></script>
+</body>
+</html>

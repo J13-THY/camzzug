@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Birdview Technologies">
+<title>Aperture & Co. — Camera Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+
+<!-- Critical mobile menu styles — self-contained, no external dependencies -->
+<style>
+  @media (max-width: 1024px) {
+    .hamburger {
+      display: flex !important;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: 1px solid #c9a96e;
+      border-radius: 2px;
+      padding: 10px 12px;
+      z-index: 1002;
+      position: relative;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+      justify-content: center;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: #c9a96e;
+      transition: transform 0.3s, opacity 0.3s;
+      border-radius: 1px;
+    }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    .header-utils a:not(.cart-btn) { display: none; }
+
+    #megaNav {
+      display: block !important;
+      position: fixed !important;
+      top: 94px !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      background: #0d0d0d !important;
+      padding: 0 !important;
+      overflow-y: auto !important;
+      transform: translateX(100%);
+      transition: transform 0.35s ease;
+      z-index: 9999 !important;
+      border-top: 1px solid rgba(201,169,110,0.2);
+      margin: 0 !important;
+    }
+    #megaNav.open { transform: translateX(0); }
+
+    #megaNav .nav-items { display: flex !important; flex-direction: column; padding: 8px 0; }
+    #megaNav .nav-link {
+      padding: 16px 24px;
+      font-size: 14px;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(201,169,110,0.08);
+      color: #f5f0e8;
+    }
+    #megaNav .nav-link::after { display: none; }
+
+    #megaNav .mega-dropdown {
+      position: static;
+      min-width: auto;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 32px;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      box-shadow: none;
+      background: #1c1c1c;
+      border: none;
+      border-top: 1px solid rgba(201,169,110,0.2);
+      display: none;
+      transition: none;
+    }
+    #megaNav .nav-item.dropdown-open .mega-dropdown { display: grid; }
+    #megaNav .mega-featured { display: none; }
+
+    .nav-overlay {
+      display: block !important;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 9998;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .nav-overlay.active { opacity: 1; visibility: visible; }
+  }
+
+  @media (max-width: 480px) {
+    .promo-strip { font-size: 9px; letter-spacing: 0.5px; }
+    header { top: 36px; }
+    #megaNav { top: 92px !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PROMO STRIP -->
+<div class="promo-strip">✦ Free shipping on orders over $299 — Use code APERTURE10 for 10% off ✦</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <a href="#" class="logo">
+      <div class="logo-icon"></div>
+      Aperture & Co.
+    </a>
+    <div class="header-utils">
+      <a href="#">Find a Store</a>
+      <a href="#">Support</a>
+      <a href="#">Track Order</a>
+      <a href="#" style="font-size:18px;">♡</a>
+      <a href="cart.html" class="cart-btn" id="cartBtn">Cart (<span id="cartCount" class="cart-count-dynamic">3</span>)</a>
+      <!-- Hamburger (visible on mobile) -->
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" type="button" onclick="var n=document.getElementById('megaNav');var o=document.querySelector('.nav-overlay');n.classList.toggle('open');this.classList.toggle('active');if(o)o.classList.toggle('active');document.body.style.overflow=n.classList.contains('open')?'hidden':'';">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MEGA MENU -->
+  <nav class="mega-nav" id="megaNav">
+    <ul class="nav-items">
+      <li class="nav-item dropdown-parent">
+        <a href="#" class="nav-link dropdown-toggle">Cameras <span class="nav-arrow">▾</span></a>
+        <div class="mega-dropdown">
+          <div class="mega-col">
+            <h4>By Type</h4>
+            <ul>
+              <li><a href="#">Mirrorless Cameras</a></li>
+              <li><a href="#">DSLR Cameras</a></li>
+              <li><a href="#">Film & Analog</a></li>
+              <li><a href="#">Compact Cameras</a></li>
+              <li><a href="#">Medium Format</a></li>
+              <li><a href="#">Cinema Cameras</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>By Brand</h4>
+            <ul>
+              <li><a href="#">Sony Alpha</a></li>
+              <li><a href="#">Canon EOS</a></li>
+              <li><a href="#">Nikon Z Series</a></li>
+              <li><a href="#">Fujifilm X Series</a></li>
+              <li><a href="#">Leica</a></li>
+              <li><a href="#">Hasselblad</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>Editor's Pick</h4>
+            <div class="mega-featured">
+              <img src="https://images.unsplash.com/photo-1552168324-d612d77725e3?w=400&q=80" alt="Featured camera">
+              <div class="mega-featured-info">
+                <span>New Arrival</span>
+                <p>Sony A7R V — Full-Frame Mirrorless</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item dropdown-parent">
+        <a href="#" class="nav-link dropdown-toggle">Lenses <span class="nav-arrow">▾</span></a>
+        <div class="mega-dropdown">
+          <div class="mega-col">
+            <h4>Focal Length</h4>
+            <ul>
+              <li><a href="#">Prime Lenses</a></li>
+              <li><a href="#">Zoom Lenses</a></li>
+              <li><a href="#">Wide Angle</a></li>
+              <li><a href="#">Telephoto</a></li>
+              <li><a href="#">Macro Lenses</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>By Mount</h4>
+            <ul>
+              <li><a href="#">Sony E-Mount</a></li>
+              <li><a href="#">Canon RF Mount</a></li>
+              <li><a href="#">Nikon Z Mount</a></li>
+              <li><a href="#">Fuji X Mount</a></li>
+              <li><a href="#">L-Mount</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>Featured Lens</h4>
+            <div class="mega-featured">
+              <img src="https://images.unsplash.com/photo-1583249956501-fcd5609b89d6?w=400&q=80" alt="Featured lens">
+              <div class="mega-featured-info">
+                <span>Bestseller</span>
+                <p>Sigma 35mm f/1.4 DG DN Art</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item dropdown-parent">
+        <a href="#" class="nav-link dropdown-toggle">Accessories <span class="nav-arrow">▾</span></a>
+        <div class="mega-dropdown">
+          <div class="mega-col">
+            <h4>Stabilization</h4>
+            <ul>
+              <li><a href="#">Tripods & Heads</a></li>
+              <li><a href="#">Gimbals</a></li>
+              <li><a href="#">Monopods</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>Lighting</h4>
+            <ul>
+              <li><a href="#">Studio Strobes</a></li>
+              <li><a href="#">LED Panels</a></li>
+              <li><a href="#">Speedlights</a></li>
+              <li><a href="#">Modifiers</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>Bags & Storage</h4>
+            <ul>
+              <li><a href="#">Camera Bags</a></li>
+              <li><a href="#">Memory Cards</a></li>
+              <li><a href="#">Filters</a></li>
+              <li><a href="#">Batteries & Grips</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item dropdown-parent">
+        <a href="#" class="nav-link dropdown-toggle">Lighting <span class="nav-arrow">▾</span></a>
+        <div class="mega-dropdown" style="grid-template-columns: repeat(2,1fr); min-width: 420px;">
+          <div class="mega-col">
+            <h4>Studio</h4>
+            <ul>
+              <li><a href="#">Monoblock Strobes</a></li>
+              <li><a href="#">Pack & Head Systems</a></li>
+              <li><a href="#">Ring Lights</a></li>
+            </ul>
+          </div>
+          <div class="mega-col">
+            <h4>On-Camera</h4>
+            <ul>
+              <li><a href="#">Hot Shoe Flashes</a></li>
+              <li><a href="#">TTL Triggers</a></li>
+              <li><a href="#">Reflectors</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+      <li class="nav-item"><a href="#" class="nav-link">Used Gear</a></li>
+      <li class="nav-item"><a href="#" class="nav-link">Deals</a></li>
+    </ul>
+  </nav>
+</header>
+
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Spring Collection 2026</p>
+    <h1>See The World<br>Through <em>Finer</em><br>Glass</h1>
+    <p class="hero-tagline">Discover cameras, lenses, and accessories curated for photographers who refuse to compromise on craft.</p>
+    <div class="hero-ctas">
+      <a href="#" class="btn-primary">Shop New Arrivals</a>
+      <a href="#" class="btn-ghost">Explore Lookbook →</a>
+    </div>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories">
+  <div class="cats-header">
+    <div>
+      <p class="section-label">Browse By Category</p>
+      <h2 class="section-title">Shop by <em>Genre</em></h2>
+    </div>
+    <a href="#" class="see-all">All Categories →</a>
+  </div>
+  <div class="cats-grid">
+    <div class="cat-card reveal">
+      <img src="https://images.unsplash.com/photo-1495121553079-4c61bcce1894?w=900&q=80" alt="Cameras">
+      <div class="cat-overlay">
+        <p class="cat-tag">Category 01</p>
+        <h3 class="cat-name">Cameras & Bodies</h3>
+        <p class="cat-count">142 Products</p>
+        <p class="cat-cta">Browse Collection →</p>
+      </div>
+    </div>
+    <div class="cat-card reveal">
+      <img src="https://images.unsplash.com/photo-1551332772-f6bc95b9ed1f?w=600&q=80" alt="Lenses">
+      <div class="cat-overlay">
+        <p class="cat-tag">Category 02</p>
+        <h3 class="cat-name">Lenses</h3>
+        <p class="cat-count">218 Products</p>
+        <p class="cat-cta">Browse Collection →</p>
+      </div>
+    </div>
+    <div class="cat-card reveal">
+      <img src="https://images.unsplash.com/photo-1431068799455-80bae0caf685?w=600&q=80" alt="Accessories">
+      <div class="cat-overlay">
+        <p class="cat-tag">Category 03</p>
+        <h3 class="cat-name">Accessories</h3>
+        <p class="cat-count">389 Products</p>
+        <p class="cat-cta">Browse Collection →</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="featured">
+  <div class="featured-header">
+    <div>
+      <p class="section-label">Hand-Picked For You</p>
+      <h2 class="section-title">Featured <em>Products</em></h2>
+    </div>
+    <a href="#" class="see-all">View All Products →</a>
+  </div>
+  <div class="products-grid">
+
+    <div class="product-card reveal" data-id="sony-a7rv" data-product="Sony Alpha A7R V">
+      <span class="product-badge badge-new">New</span>
+      <img class="product-img" src="https://images.unsplash.com/photo-1605460375648-278bcbd579a6?w=500&q=80" alt="Sony A7R V">
+      <div class="product-info">
+        <p class="product-brand">Sony</p>
+        <h3 class="product-name">Alpha A7R V Full-Frame Mirrorless</h3>
+        <div class="product-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(124 reviews)</span>
+        </div>
+        <div class="product-footer">
+          <div class="product-price">$3,499</div>
+          <button class="add-btn" aria-label="Add to cart">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-id="fuji-xt5" data-product="Fujifilm X-T5">
+      <span class="product-badge badge-sale">Sale</span>
+      <img class="product-img" src="https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?w=500&q=80" alt="Fujifilm X-T5">
+      <div class="product-info">
+        <p class="product-brand">Fujifilm</p>
+        <h3 class="product-name">X-T5 APS-C Mirrorless Camera</h3>
+        <div class="product-rating">
+          <span class="stars">★★★★☆</span>
+          <span class="rating-count">(87 reviews)</span>
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><span class="original">$1,699</span>$1,399</div>
+          <button class="add-btn" aria-label="Add to cart">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-id="sigma-35mm" data-product="Sigma 35mm f/1.4">
+      <span class="product-badge badge-hot">Trending</span>
+      <img class="product-img" src="https://images.unsplash.com/photo-1583249956501-fcd5609b89d6?w=500&q=80" alt="Sigma 35mm">
+      <div class="product-info">
+        <p class="product-brand">Sigma</p>
+        <h3 class="product-name">35mm f/1.4 DG DN Art Lens</h3>
+        <div class="product-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(203 reviews)</span>
+        </div>
+        <div class="product-footer">
+          <div class="product-price">$799</div>
+          <button class="add-btn" aria-label="Add to cart">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-id="profoto-b10x" data-product="Profoto B10X">
+      <span class="product-badge badge-new">New</span>
+      <img class="product-img" src="https://images.unsplash.com/photo-1471341971476-ae15ff5dd4ea?w=500&q=80" alt="Profoto B10X Studio Flash">
+      <div class="product-info">
+        <p class="product-brand">Profoto</p>
+        <h3 class="product-name">B10X OCF Studio Flash Head</h3>
+        <div class="product-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">(72 reviews)</span>
+        </div>
+        <div class="product-footer">
+          <div class="product-price">$1,849</div>
+          <button class="add-btn" aria-label="Add to cart">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- BRANDS MARQUEE -->
+<div class="brands-strip">
+  <div class="brands-track" id="brandsTrack">
+    <span>Sony</span> <span>·</span> <span>Canon</span> <span>·</span>
+    <span>Nikon</span> <span>·</span> <span>Fujifilm</span> <span>·</span>
+    <span>Leica</span> <span>·</span> <span>Hasselblad</span> <span>·</span>
+    <span>Sigma</span> <span>·</span> <span>Tamron</span> <span>·</span>
+    <span>Profoto</span> <span>·</span> <span>Gitzo</span> <span>·</span>
+    <span>Peak Design</span> <span>·</span> <span>Manfrotto</span> <span>·</span>
+    <span>Zeiss</span> <span>·</span> <span>Godox</span> <span>·</span>
+    <!-- Duplicate for seamless loop -->
+    <span>Sony</span> <span>·</span> <span>Canon</span> <span>·</span>
+    <span>Nikon</span> <span>·</span> <span>Fujifilm</span> <span>·</span>
+    <span>Leica</span> <span>·</span> <span>Hasselblad</span> <span>·</span>
+    <span>Sigma</span> <span>·</span> <span>Tamron</span> <span>·</span>
+    <span>Profoto</span> <span>·</span> <span>Gitzo</span> <span>·</span>
+    <span>Peak Design</span> <span>·</span> <span>Manfrotto</span> <span>·</span>
+    <span>Zeiss</span> <span>·</span> <span>Godox</span>
+  </div>
+</div>
+
+<!-- PROMO BANNER -->
+<section class="promo">
+  <div class="promo-bg"></div>
+  <div class="promo-accent"></div>
+  <div class="promo-content">
+    <span class="promo-tag">⚡ Limited Time Deal</span>
+    <h2>Up To <span>40% Off</span><br>Studio Lighting</h2>
+    <p>Upgrade your studio setup with professional-grade lights, modifiers, and triggers — all at exceptional value. Sale ends Sunday.</p>
+    <div class="promo-timer" id="countdown">
+      <div class="timer-unit">
+        <strong class="timer-num" id="days">02</strong>
+        <span class="timer-label">Days</span>
+      </div>
+      <span class="timer-sep">:</span>
+      <div class="timer-unit">
+        <strong class="timer-num" id="hours">14</strong>
+        <span class="timer-label">Hours</span>
+      </div>
+      <span class="timer-sep">:</span>
+      <div class="timer-unit">
+        <strong class="timer-num" id="mins">38</strong>
+        <span class="timer-label">Mins</span>
+      </div>
+      <span class="timer-sep">:</span>
+      <div class="timer-unit">
+        <strong class="timer-num" id="secs">52</strong>
+        <span class="timer-label">Secs</span>
+      </div>
+    </div>
+    <a href="#" class="btn-primary">Shop the Sale</a>
+  </div>
+</section>
+
+<!-- SEO SECTION -->
+<section class="seo">
+  <div class="seo-inner">
+    <div class="seo-text">
+      <p class="section-label">Our Story</p>
+      <h2>Where <em>Craft</em> Meets<br>Camera Technology</h2>
+      <div class="divider"></div>
+      <p>At Aperture & Co., we believe that great photography begins with the right tools. Since 2004, we've been the destination of choice for photographers across every discipline — from wedding and portrait artists to documentary filmmakers and fine art printmakers.</p>
+      <p>Our team of certified imaging experts hand-selects every product in our catalogue. Whether you're picking up your first mirrorless body or searching for a rare medium-format lens, we offer honest advice, competitive pricing, and a passion for the craft that sets us apart. We don't just sell cameras — we help you see the world differently.</p>
+      <p>With over 2,000 products in stock, same-day dispatch on orders before 3PM, and a hassle-free 30-day return policy, shopping with us is as seamless as the images you'll create.</p>
+      <div class="seo-highlights">
+        <div class="highlight-item">
+          <div class="highlight-icon">✓</div>
+          Authorised Dealer
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-icon">⟳</div>
+          30-Day Returns
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-icon">◈</div>
+          Expert Support
+        </div>
+      </div>
+    </div>
+    <div class="seo-image reveal">
+      <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=700&q=80" alt="Photography story">
+      <div class="seo-image-frame"></div>
+      <div class="seo-image-badge">
+        <strong>20+</strong>
+        <span>Years of Expertise</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo">
+        <div class="logo-icon"></div>
+        Aperture & Co.
+      </a>
+      <p>Your trusted source for cameras, lenses, and accessories. Serving photographers worldwide since 2004 with expert advice and premium gear.</p>
+      <div class="newsletter-form" id="newsletterForm">
+        <input type="email" id="newsletterInput" placeholder="Enter your email address">
+        <button type="submit" id="newsletterBtn">Subscribe</button>
+      </div>
+      <p class="newsletter-msg" id="newsletterMsg"></p>
+      <div class="social-links">
+        <a href="#" class="social-link" aria-label="Twitter/X">𝕏</a>
+        <a href="#" class="social-link" aria-label="LinkedIn">in</a>
+        <a href="#" class="social-link" aria-label="YouTube">▶</a>
+        <a href="#" class="social-link" aria-label="Instagram">📷</a>
+        <a href="#" class="social-link" aria-label="Facebook">𝔽</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h5>Shop</h5>
+      <ul>
+        <li><a href="#">Cameras</a></li>
+        <li><a href="#">Lenses</a></li>
+        <li><a href="#">Lighting</a></li>
+        <li><a href="#">Accessories</a></li>
+        <li><a href="#">Used Gear</a></li>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Sale</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Support</h5>
+      <ul>
+        <li><a href="#">Help Centre</a></li>
+        <li><a href="#">Track My Order</a></li>
+        <li><a href="#">Returns & Exchanges</a></li>
+        <li><a href="#">Warranty Info</a></li>
+        <li><a href="#">Repair Services</a></li>
+        <li><a href="#">Financing Options</a></li>
+        <li><a href="#">Find a Store</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press & Media</a></li>
+        <li><a href="#">Photography Blog</a></li>
+        <li><a href="#">Affiliate Program</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>&copy; 2026 Aperture & Co. &mdash; Powered by <strong style="color:var(--gold);">Birdview Technologies</strong></span>
+    <div style="display:flex;gap:20px;">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Cookie Settings</a>
+    </div>
+    <span style="color: var(--text-muted); font-size:11px;">Secured by SSL &bull; Authorised Reseller</span>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+
+
+<script src="script.js"></script>
+
+<script>
+(function(){
+  // Create overlay
+  var overlay = document.querySelector('.nav-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.className = 'nav-overlay';
+    document.body.appendChild(overlay);
+  }
+
+  // Overlay click → close menu
+  overlay.addEventListener('click', function(){
+    var n = document.getElementById('megaNav');
+    var h = document.getElementById('hamburger');
+    if (n) { n.classList.remove('open'); }
+    if (h) { h.classList.remove('active'); }
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  });
+
+  // Escape key → close menu
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      var n = document.getElementById('megaNav');
+      if (n && n.classList.contains('open')) {
+        n.classList.remove('open');
+        var h = document.getElementById('hamburger');
+        if (h) h.classList.remove('active');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+  });
+
+  // Dropdown accordion on mobile
+  document.querySelectorAll('.dropdown-toggle').forEach(function(t){
+    t.addEventListener('click', function(e){
+      if (window.innerWidth <= 1024) {
+        e.preventDefault();
+        var p = t.closest('.dropdown-parent');
+        if (p) {
+          var was = p.classList.contains('dropdown-open');
+          var all = p.parentElement.querySelectorAll('.dropdown-parent');
+          all.forEach(function(s){ s.classList.remove('dropdown-open'); });
+          if (!was) p.classList.add('dropdown-open');
+        }
+      }
+    });
+  });
+
+  // Resize → close mobile menu when going desktop
+  var resizeTimer;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      if (window.innerWidth > 1024) {
+        var n = document.getElementById('megaNav');
+        var h = document.getElementById('hamburger');
+        if (n) n.classList.remove('open');
+        if (h) h.classList.remove('active');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+        document.querySelectorAll('.dropdown-parent').forEach(function(p){ p.classList.remove('dropdown-open'); });
+      }
+    }, 150);
+  });
+})();
+</script>
+
+</body>
+</html>
