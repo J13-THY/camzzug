@@ -459,3 +459,21 @@
   updateCartDisplay();
 
 })();
+
+/* Promo strip close button — hides the banner for this page view only,
+   so it shows again on every visit. */
+(function() {
+  var strip = document.getElementById('promoStrip');
+  if (!strip) return;
+  var btn = strip.querySelector('.promo-strip-close');
+  if (!btn) return;
+  btn.addEventListener('click', function() {
+    strip.remove();
+    // The mobile slide-out menu is offset to sit below the strip; realign it to the header.
+    var nav = document.getElementById('megaNav');
+    var header = document.querySelector('header');
+    if (nav && header && getComputedStyle(nav).position === 'fixed') {
+      nav.style.setProperty('top', header.offsetHeight + 'px', 'important');
+    }
+  });
+})();
