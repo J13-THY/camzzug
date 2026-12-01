@@ -1064,7 +1064,27 @@
     letter-spacing: 2px;
     text-transform: uppercase;
     position: relative;
+    padding-left: 40px;
+    padding-right: 40px;
   }
+
+  .promo-strip-close {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--black);
+    font-size: 20px;
+    line-height: 1;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+  .promo-strip-close:hover { background: rgba(0,0,0,0.12); }
 
   header { top: 0; }
   .hero { padding-top: 170px; }
@@ -1256,7 +1276,7 @@
 
   /* ─── TABLET PORTRAIT (≤768px) ────────────────────────── */
   @media (max-width: 768px) {
-    .promo-strip { font-size: 10px; letter-spacing: 1px; padding: 10px 8px; }
+    .promo-strip { font-size: 10px; letter-spacing: 1px; padding: 10px 40px; }
     header { top: 0; }
     .hero { padding-top: 166px; }
 
