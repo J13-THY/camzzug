@@ -106,15 +106,17 @@
 
   @media (max-width: 480px) {
     .promo-strip { font-size: 9px; letter-spacing: 0.5px; }
-    header { top: 36px; }
+    header { top: 0; }
     #megaNav { top: 92px !important; }
+  }
+
+  /* Promo strip sits under the header bar, so the slide-out menu starts below it */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    #megaNav { top: 106px !important; }
   }
 </style>
 </head>
 <body>
-
-<!-- PROMO STRIP -->
-<div class="promo-strip">✦ Free shipping on orders over $299 — Use code APERTURE10 for 10% off ✦</div>
 
 <!-- HEADER -->
 <header>
@@ -267,6 +269,8 @@
       <li class="nav-item"><a href="#" class="nav-link">Deals</a></li>
     </ul>
   </nav>
+  <!-- PROMO STRIP (below nav) -->
+  <div class="promo-strip">✦ Free shipping on orders over $299 — Use code APERTURE10 for 10% off ✦</div>
 </header>
 
 
