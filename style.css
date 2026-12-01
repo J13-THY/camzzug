@@ -1063,12 +1063,10 @@
     font-weight: 600;
     letter-spacing: 2px;
     text-transform: uppercase;
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 1001;
+    position: relative;
   }
 
-  header { top: 42px; }
+  header { top: 0; }
   .hero { padding-top: 170px; }
 
   /* ─── SCROLL REVEAL ───────────────────────────────────── */
@@ -1259,7 +1257,7 @@
   /* ─── TABLET PORTRAIT (≤768px) ────────────────────────── */
   @media (max-width: 768px) {
     .promo-strip { font-size: 10px; letter-spacing: 1px; padding: 10px 8px; }
-    header { top: 38px; }
+    header { top: 0; }
     .hero { padding-top: 166px; }
 
     .header-top { padding: 0 20px; height: 56px; }
@@ -1336,7 +1334,7 @@
   /* ─── MOBILE (≤480px) ────────────────────────────────── */
   @media (max-width: 480px) {
     .promo-strip { font-size: 9px; letter-spacing: 0.5px; }
-    header { top: 36px; }
+    header { top: 0; }
     nav.mega-nav { top: 92px; }
 
     .hero { min-height: 70vh; padding-top: 130px; }
